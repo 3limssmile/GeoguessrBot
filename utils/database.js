@@ -4,7 +4,7 @@ const playerSchema = new mongoose.Schema({
     _id: { type: String, required: true }, // discord user ID
     discordTag: { type: String, required: true },
     ggNick: { type: String, required: true },
-    ggProfile: { type: String, required: true },
+    ggProfile: { type: String, required: false },
     teamPreference: { type: String },
     status: { type: String, default: 'pending' },
     hasTeam: { type: Boolean, default: false },

@@ -62,21 +62,21 @@ module.exports = {
                         if (member.roles.cache.has(process.env.ROLE_WIDZ_ID)) {
                             await member.roles.remove(process.env.ROLE_WIDZ_ID);
                         }
-                        
+
                         await db.updatePlayerStatus(userId, 'accepted');
-                        await member.send('Twoje zgłoszenie do turnieju zostało zaakceptowane! 🥳').catch(() => {});
+                        await member.send('Twoje zgłoszenie do turnieju zostało zaakceptowane! 🥳').catch(() => { });
 
                         const updatedEmbed = EmbedBuilder.from(interaction.message.embeds[0])
                             .setColor('Green')
                             .addFields({ name: 'Status', value: `✅ Zaakceptowane przez: ${interaction.user.tag}` });
-                        
+
                         await interaction.update({ embeds: [updatedEmbed], components: [] });
                     }
                 } else if (action === 'reject') {
                     await db.updatePlayerStatus(userId, 'rejected');
                     const member = await interaction.guild.members.fetch(userId).catch(() => null);
                     if (member) {
-                        await member.send(`Twoje zgłoszenie zostało odrzucone. 🙁`).catch(() => {});
+                        await member.send(`Twoje zgłoszenie zostało odrzucone. 🙁`).catch(() => { });
                     }
                     const updatedEmbed = EmbedBuilder.from(interaction.message.embeds[0])
                         .setColor('Red')
@@ -111,7 +111,7 @@ module.exports = {
                     .setCustomId('ggProfile')
                     .setLabel('Link do profilu Geoguessr')
                     .setStyle(TextInputStyle.Short)
-                    .setRequired(true)
+                    .setRequired(false)
                     .setPlaceholder('np. https://www.geoguessr.com/user/65d7b709c2084279cf34b44e');
 
                 modal.addComponents(
@@ -121,7 +121,7 @@ module.exports = {
 
                 await interaction.showModal(modal);
                 // usuwanie wiadomosci etapowych (nie dziala)
-                await interaction.message.delete().catch(() => {});
+                await interaction.message.delete().catch(() => { });
             }
         }
 
@@ -130,9 +130,9 @@ module.exports = {
             if (interaction.customId.startsWith('registration_modal_')) {
                 const preference = interaction.customId.replace('registration_modal_', '');
                 const ggNick = interaction.fields.getTextInputValue('ggNick');
-                const ggProfile = interaction.fields.getTextInputValue('ggProfile');
+                const ggProfile = interaction.fields.getTextInputValue('ggProfile') || '';
 
-                if (!ggProfile.startsWith('https://www.geoguessr.com/user/') && !ggProfile.startsWith('https://geoguessr.com/user/')) {
+                if (ggProfile && !ggProfile.startsWith('https://www.geoguessr.com/user/') && !ggProfile.startsWith('https://geoguessr.com/user/')) {
                     return interaction.reply({ content: 'Podany link do profilu jest niepoprawny! (musi zaczynać się od https://www.geoguessr.com/user/).', flags: MessageFlags.Ephemeral });
                 }
 
@@ -159,7 +159,7 @@ module.exports = {
                         .addFields(
                             { name: 'Konto Discord', value: `<@${interaction.user.id}> (ID: ${interaction.user.id})` },
                             { name: 'Nick Geoguessr', value: ggNick },
-                            { name: 'Link do profilu', value: ggProfile },
+                            { name: 'Link do profilu', value: ggProfile || 'Brak' },
                             { name: 'Preferencja drużyny', value: prefText }
                         );
 
