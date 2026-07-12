@@ -1,7 +1,18 @@
-const mongoose = require('mongoose');
+import mongoose, { Document, Schema, Model } from 'mongoose';
 
-const playerSchema = new mongoose.Schema({
-    _id: { type: String, required: true }, // discord user ID
+export interface IPlayer {
+    _id: string; // discord user ID
+    discordTag: string;
+    ggNick: string;
+    ggProfile?: string;
+    teamPreference?: string;
+    status: string;
+    hasTeam: boolean;
+    teamId: string | null;
+}
+
+const playerSchema: Schema = new mongoose.Schema({
+    _id: { type: String, required: true },
     discordTag: { type: String, required: true },
     ggNick: { type: String, required: true },
     ggProfile: { type: String, required: false },
@@ -11,9 +22,9 @@ const playerSchema = new mongoose.Schema({
     teamId: { type: String, default: null }
 });
 
-const Player = mongoose.model('Player', playerSchema);
+export const Player: Model<IPlayer> = mongoose.model<IPlayer>('Player', playerSchema);
 
-async function getPlayers() {
+export async function getPlayers(): Promise<IPlayer[]> {
     try {
         return await Player.find({});
     } catch (e) {
@@ -22,7 +33,7 @@ async function getPlayers() {
     }
 }
 
-async function getPlayer(userId) {
+export async function getPlayer(userId: string): Promise<IPlayer | null> {
     try {
         return await Player.findById(userId);
     } catch (e) {
@@ -31,27 +42,19 @@ async function getPlayer(userId) {
     }
 }
 
-async function savePlayer(userId, playerData) {
+export async function savePlayer(userId: string, playerData: Partial<IPlayer>): Promise<void> {
     try {
         const dataToSave = { ...playerData, _id: userId };
-        await Player.findByIdAndUpdate(userId, dataToSave, { upsert: true, new: true });
+        await Player.findByIdAndUpdate(userId, dataToSave, { upsert: true, returnDocument: 'after' });
     } catch (e) {
         console.error('Błąd podczas zapisu gracza do bazy:', e);
     }
 }
 
-async function updatePlayerStatus(userId, status) {
+export async function updatePlayerStatus(userId: string, status: string): Promise<void> {
     try {
         await Player.findByIdAndUpdate(userId, { status: status });
     } catch (e) {
         console.error('Błąd podczas aktualizacji statusu gracza:', e);
     }
 }
-
-module.exports = {
-    getPlayers,
-    getPlayer,
-    savePlayer,
-    updatePlayerStatus,
-    Player
-};

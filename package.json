@@ -1,10 +1,13 @@
 {
   "name": "geoguessr-bot",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
-    "start": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "setup-panels": "tsx src/scripts/setupPanels.ts",
+    "build": "tsc",
+    "postinstall": "npm run build"
   },
   "keywords": [],
   "author": "elimssmile",
@@ -14,5 +17,10 @@
     "discord.js": "^14.26.4",
     "dotenv": "^17.4.2",
     "mongoose": "^9.6.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2"
   }
 }
